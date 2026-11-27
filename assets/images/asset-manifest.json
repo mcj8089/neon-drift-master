@@ -1,0 +1,88 @@
+{
+  "style": "photoreal",
+  "placeholder": true,
+  "note": "Neon Drift Master：主体车与路面/建筑走本地 three.module.js PBR 管线（cinematic-real），AI 生图只出远景环境 plate（每关一张，作为 3D 天幕后的远景城市带）与写实海报。背景不吃 styleLock，按 BG_LOCK 纪律只写空+远景+地平线。",
+  "anims": {},
+  "backgrounds": {
+    "1": "assets/images/bg_lv1.png",
+    "2": "assets/images/bg_lv2.png",
+    "3": "assets/images/bg_lv3.png",
+    "4": "assets/images/bg_lv4.png",
+    "5": "assets/images/bg_lv5.png",
+    "6": "assets/images/bg_lv6.png"
+  },
+  "prompts": {
+    "bg_lv1": {
+      "kind": "bg",
+      "prompt": "empty dark blue rainy night sky with heavy clouds, one low strip of distant downtown city silhouette with neon billboards along the bottom edge, wet atmospheric haze, cinematic night photography",
+      "size": [
+        1216,
+        832
+      ],
+      "generated_at": "2026-11-14T16:39:43",
+      "source": "comfy"
+    },
+    "bg_lv2": {
+      "kind": "bg",
+      "prompt": "empty deep teal night sky over a distant harbor port silhouette with cargo cranes and stacked containers, sodium lamp glow along the bottom edge, atmospheric haze, cinematic night photography",
+      "size": [
+        1216,
+        832
+      ],
+      "generated_at": "2026-11-14T16:39:43",
+      "source": "comfy"
+    },
+    "bg_lv3": {
+      "kind": "bg",
+      "prompt": "empty indigo night sky with faint stars over a distant elevated expressway interchange silhouette, cool cyan light haze along the bottom edge, cinematic night photography",
+      "size": [
+        1216,
+        832
+      ],
+      "generated_at": "2026-11-14T16:39:43",
+      "source": "comfy"
+    },
+    "bg_lv4": {
+      "kind": "bg",
+      "prompt": "empty dark violet night sky over a distant skyscraper skyline silhouette with rooftop antennas, warm golden window lights scattered along the bottom edge, atmospheric haze, cinematic night photography",
+      "size": [
+        1216,
+        832
+      ],
+      "generated_at": "2026-11-14T17:24:56",
+      "source": "comfy"
+    },
+    "bg_lv5": {
+      "kind": "bg",
+      "prompt": "empty dusky amber sky over a distant industrial dockyard silhouette with warehouses and chimney stacks, warm orange dusk glow along the bottom edge, atmospheric haze, cinematic photography",
+      "size": [
+        1216,
+        832
+      ],
+      "generated_at": "2026-11-14T17:24:56",
+      "source": "comfy"
+    },
+    "bg_lv6": {
+      "kind": "bg",
+      "prompt": "empty pitch black midnight sky over a distant full city ring silhouette glowing with red and cyan neon light strips, intense neon glow along the bottom edge, atmospheric haze, cinematic night photography",
+      "size": [
+        1216,
+        832
+      ],
+      "generated_at": "2026-11-14T17:24:56",
+      "source": "comfy"
+    },
+    "poster": {
+      "kind": "poster",
+      "prompt": "a red muscle car drifting sideways on a rain-slicked neon city street at night, tire smoke and light trails, wet asphalt reflections of neon billboards, distant downtown skyline, photorealistic cinematic game key art with volumetric light, fog and shallow depth of field, composition: top quarter kept visually simple for a title overlay, wide establishing environment in the middle, one oversized hero subject in the lower right with a dynamic pose, secondary action beat in the lower left, photorealistic cinematic game key art, dramatic volumetric lighting, atmospheric haze, wet surface reflections, shallow depth of field, rich color grading, ultra detailed, professional game store poster, high contrast, no text, no letters, no watermark, no logo, no UI, no border",
+      "generated_at": "2026-11-14T17:25:36",
+      "source": "comfy"
+    }
+  },
+  "comfy": {
+    "endpoint": "online",
+    "model": "flux",
+    "channel": "SSH tunnel 127.0.0.1:8100"
+  },
+  "source": "comfy"
+}

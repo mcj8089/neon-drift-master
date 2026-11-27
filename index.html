@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Neon Drift Master | pipygames.com</title>
+<meta name="description" content="Night-city arcade driving with six hand-built worlds. Drift the harbor, blast the expressway gates and fly over the skyline." />
+<meta name="theme-color" content="#0a1428" />
+<link rel="icon" href="data:," />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="pipygames.com" />
+<meta property="og:title" content="Neon Drift Master - One key to drift." />
+<meta property="og:description" content="Night-city arcade driving with six hand-built worlds. Drift the harbor, blast the expressway gates and fly over the skyline." />
+<meta property="og:url" content="https://pipygames.com/games/neon-drift-master/" />
+<meta property="og:image" content="https://pipygames.com/games/neon-drift-master/poster.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="stylesheet" href="styles.css" />
+
+<!-- 开屏错误兜底：任何未捕获异常直接显示，避免「只有 F12 看得见」的静默失败 -->
+<script>
+  window.__smoke = { pct: [], domReady: performance.now() };
+  window.__bootErrors = [];
+  window.__showBootError = function (msg) {
+    window.__bootErrors.push(String(msg));
+    var el = document.getElementById("boot-err");
+    if (!el) return;
+    el.hidden = false;
+    el.textContent = "Boot error: " + msg;
+  };
+  window.addEventListener("error", function (e) { window.__showBootError(e.message || "unknown"); });
+  window.addEventListener("unhandledrejection", function (e) {
+    window.__showBootError((e.reason && e.reason.message) || String(e.reason));
+  });
+</script>
+
+<!-- 线上广告 SDK：必须在任何业务模块之前加载（文档唯一入口） -->
+<script src="https://pipygames.com/sdk/pipysdk.min.js" data-app-id="neon-drift-master" defer></script>
+
+<!-- Phaser 4 本地 UMD：只挂 window.Phaser，不引 CDN、不写 import Phaser -->
+<script src="lib/phaser.4.2.1.min.js"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "config/": "./config/",
+    "core/": "./src/core/",
+    "game/": "./src/game/",
+    "art/": "./src/art/",
+    "ui/": "./src/ui/",
+    "three": "./lib/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="game-root"></div>
+
+  <!-- 竖屏遮罩：手机竖持时只显示这一层，禁止 9:16 玩法布局 -->
+  <div id="rotate" class="rotate" hidden>
+    <div class="rotate__icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 9a9 9 0 0 1 14-6"/><path d="M17 3v4h-4"/></svg>
+    </div>
+    <h2 data-i18n="rotate.title">Rotate your device</h2>
+    <p data-i18n="rotate.tip">This game is landscape only.</p>
+  </div>
+
+  <div id="hud" class="hud" hidden>
+    <div class="hud__side">
+      <span class="hud__level" id="hud-level">Level 1</span>
+      <span class="hud__score" id="hud-score">0</span>
+      <span class="hud__speed" id="hud-speed">0 km/h</span>
+    </div>
+    <div class="hud__goal">
+      <div class="goal"><em id="goal-fill"></em></div>
+      <span class="goal__text" id="goal-text">0/5</span>
+    </div>
+    <div class="hud__side hud__side--right">
+      <div class="lives" id="lives" aria-live="polite"></div>
+      <div class="damage" aria-label="Damage"><em id="damage-fill"></em></div>
+      <button class="hudbtn hudbtn--assist" id="btn-assist" type="button" data-i18n="hud.assist">Nitro</button>
+      <button class="hudbtn hudbtn--icon" id="btn-pause" type="button" data-i18n-aria="hud.pause" aria-label="Pause">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="icon--solid" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="touch" class="touch" hidden>
+    <button class="pad" id="pad-left" type="button" aria-label="Steer left">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="pad" id="pad-right" type="button" aria-label="Steer right">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="pad pad--brake" id="btn-handbrake" type="button" aria-label="Handbrake">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg>
+    </button>
+  </div>
+
+  <!-- 关卡开场：关卡名 + 一句独立剧情（2.4s 自动淡出，不挡操作） -->
+  <div id="intro" class="intro" hidden>
+    <span class="intro__eyebrow" id="intro-level">Level 1</span>
+    <h2 class="intro__name" id="intro-name"></h2>
+    <p class="intro__story" id="intro-story"></p>
+  </div>
+
+  <div id="overlay" class="overlay" hidden>
+    <section class="panel" id="panel-menu" hidden>
+      <div class="panel__brand">pipygames<span>.com</span></div>
+      <h1 class="panel__title" data-i18n="menu.tagline">Night city. Wet asphalt.</h1>
+      <p class="panel__sub" data-i18n="menu.tagline">One key to drift.</p>
+      <p class="panel__best" id="menu-best"></p>
+      <div class="btn-stack">
+        <button class="btn btn--primary" id="btn-play" type="button" data-i18n="menu.play">Drive</button>
+        <button class="btn" id="btn-guide" type="button" data-i18n="menu.guide">How to play</button>
+        <button class="btn btn--ghost" id="btn-sound" type="button" data-i18n="menu.sound">Sound</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-guide" hidden>
+      <h2 class="panel__title" data-i18n="guide.title">Three things to remember</h2>
+      <ol class="guide">
+        <li data-i18n="guide.move">Steer with arrow keys or WASD.</li>
+        <li data-i18n="guide.catch">Checkpoints, gates and rings push the goal bar.</li>
+        <li data-i18n="guide.bomb">Crashes add damage. At 100% the run ends.</li>
+      </ol>
+      <p class="panel__note" data-i18n="guide.assist">Out of grip? The nitro button gives you boost.</p>
+      <div class="btn-stack">
+        <button class="btn btn--primary" id="btn-guide-ok" type="button" data-i18n="guide.ok">Got it</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-pause" hidden>
+      <h2 class="panel__title" data-i18n="pause.title">Paused</h2>
+      <div class="btn-stack">
+        <button class="btn btn--primary" id="btn-resume" type="button" data-i18n="pause.resume">Resume</button>
+        <button class="btn" id="btn-restart" type="button" data-i18n="pause.restart">Restart level</button>
+        <button class="btn btn--ghost" id="btn-home" type="button" data-i18n="pause.home">Menu</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-clear" hidden>
+      <h2 class="panel__title" data-i18n="clear.title">Run complete</h2>
+      <p class="panel__stars" id="clear-stars"></p>
+      <p class="panel__coins" id="clear-coins"></p>
+      <p class="panel__egg" id="clear-egg"></p>
+      <div class="btn-stack">
+        <button class="btn btn--primary" id="btn-next" type="button" data-i18n="clear.next">Next level</button>
+        <button class="btn btn--ad" id="btn-double" type="button" data-i18n="clear.double">Watch ad · double coins</button>
+        <button class="btn btn--ghost" id="btn-replay" type="button" data-i18n="clear.replay">Replay</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-fail" hidden>
+      <h2 class="panel__title" data-i18n="fail.title">Wrecked</h2>
+      <p class="panel__note" data-i18n="fail.hint">Tip: the handbrake turns corners into score.</p>
+      <div class="btn-stack">
+        <button class="btn btn--ad" id="btn-revive" type="button" data-i18n="fail.revive">Watch ad · repair</button>
+        <button class="btn btn--primary" id="btn-retry" type="button" data-i18n="fail.restart">Try again</button>
+        <button class="btn btn--ghost" id="btn-fail-home" type="button" data-i18n="fail.home">Menu</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<div id="boot" class="boot">
+  <div class="boot__inner">
+    <div class="boot__brand">pipygames<span>.com</span></div>
+    <div class="boot__orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="boot__pct" id="boot-pct" aria-live="polite">0%</div>
+    <div class="boot__bar"><em id="boot-fill"></em></div>
+    <p class="boot__tip" id="boot-tip" data-i18n="boot.tip">Wetting the asphalt…</p>
+    <div id="boot-err" class="boot__err" hidden></div>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
